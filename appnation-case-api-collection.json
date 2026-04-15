@@ -1,0 +1,195 @@
+{
+  "info": {
+    "name": "Appnation Case",
+    "description": null,
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "/api/chats — List user's chats",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJlbWFpbCI6ImFkbWluQGFwcG5hdGlvbi5jb20iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NzYyNzY0ODAsImV4cCI6MTgwNzgxMjQ4MH0.laEfhGwHUKF-qUODWlHvOlpZzy9JFMkTHFPw4mJwuVk",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "x-firebase-app-check",
+            "value": "mock-app-check-token-for-dev",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "x-client-type",
+            "value": "web",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "",
+        "url": {
+          "raw": "http://localhost:3000/api/chats",
+          "protocol": "http",
+          "host": [
+            "localhost:3000"
+          ],
+          "path": [
+            "api",
+            "chats"
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    },
+    {
+      "name": "health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "",
+        "url": {
+          "raw": "http://localhost:3000/health",
+          "protocol": "http",
+          "host": [
+            "localhost:3000"
+          ],
+          "path": [
+            "health"
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    },
+    {
+      "name": "/api/chats/:chatId/history — Message history",
+      "request": {
+        "method": "get",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmNmU1ZDRjMy1iMmExLTRmMGUtOWQ4Yy03YjZhNWY0ZTNkMmMiLCJlbWFpbCI6InVzZXJAYXBwbmF0aW9uLmNvbSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzc2Mjc2NDc0LCJleHAiOjE4MDc4MTI0NzR9.31Dqxl3TAoiuIN3qjkbJZttKpFuhE5qU2BqyfYCEoPw",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "",
+        "url": {
+          "raw": "http://localhost:3000/api/chats/11111111-1111-4111-8111-111111111111/history",
+          "protocol": "http",
+          "host": [
+            "localhost:3000"
+          ],
+          "path": [
+            "api",
+            "chats",
+            "11111111-1111-4111-8111-111111111111",
+            "history"
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    },
+    {
+      "name": "/api/chats/:chatId/completion — AI completion",
+      "request": {
+        "method": "post",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmNmU1ZDRjMy1iMmExLTRmMGUtOWQ4Yy03YjZhNWY0ZTNkMmMiLCJlbWFpbCI6InVzZXJAYXBwbmF0aW9uLmNvbSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzc2Mjc2NDc0LCJleHAiOjE4MDc4MTI0NzR9.31Dqxl3TAoiuIN3qjkbJZttKpFuhE5qU2BqyfYCEoPw",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "",
+        "url": {
+          "raw": "http://localhost:3000/api/chats/11111111-1111-4111-8111-111111111111/completion",
+          "protocol": "http",
+          "host": [
+            "localhost:3000"
+          ],
+          "path": [
+            "api",
+            "chats",
+            "11111111-1111-4111-8111-111111111111",
+            "completion"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"What is the weather like in Istanbul?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "/api/internal/feature-flags/reload — Reload flags (admin only)",
+      "request": {
+        "method": "post",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJlbWFpbCI6ImFkbWluQGFwcG5hdGlvbi5jb20iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NzYyNzY0ODAsImV4cCI6MTgwNzgxMjQ4MH0.laEfhGwHUKF-qUODWlHvOlpZzy9JFMkTHFPw4mJwuVk",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "",
+        "url": {
+          "raw": "http://localhost:3000/api/internal/feature-flags/reload",
+          "protocol": "http",
+          "host": [
+            "localhost:3000"
+          ],
+          "path": [
+            "api",
+            "internal",
+            "feature-flags",
+            "reload"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": ""
+            }
+          ],
+          "variable": []
+        }
+      }
+    }
+  ],
+  "variable": []
+}

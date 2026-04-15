@@ -74,6 +74,8 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0
 
 ## API Reference
 
+A Postman collection is included at [`appnation-case-api-collection.json`](./appnation-case-api-collection.json) with all endpoints pre-configured (tokens, headers, sample body). Import it into Postman to get started quickly.
+
 Set these headers for all protected endpoints:
 
 ```bash
