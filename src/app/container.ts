@@ -1,7 +1,10 @@
 import { createLogger } from '@/core/logger';
 import { FeatureFlagService } from '@/config/featureFlags';
 import { prisma } from '@/infrastructure/db/prismaClient';
+import { VercelAiProvider } from '@/infrastructure/ai/vercelAiProvider';
 import { MockAiProvider } from '@/infrastructure/ai/mockAiProvider';
+import { env } from '@/config/env';
+import type { AiProvider } from '@/infrastructure/ai/aiProvider';
 import { ChatRepository } from '@/modules/chat/chat.repository';
 import { ChatService } from '@/modules/chat/chat.service';
 import { ChatController } from '@/modules/chat/chat.controller';
@@ -24,7 +27,17 @@ function createContainer() {
   const historyLogger = createLogger('HistoryStrategy');
 
   // Infrastructure
-  const aiProvider = new MockAiProvider(aiLogger);
+  const aiProvider: AiProvider =
+    env.LLM_PROVIDER === 'mock'
+      ? new MockAiProvider(aiLogger)
+      : new VercelAiProvider(aiLogger, {
+          provider: env.LLM_PROVIDER,
+          model: env.LLM_MODEL ?? (env.LLM_PROVIDER === 'openai' ? 'gpt-5.4-nano' : env.OLLAMA_MODEL),
+          temperature: env.LLM_TEMPERATURE,
+          maxTokens: env.LLM_MAX_TOKENS,
+          openaiApiKey: env.OPENAI_API_KEY,
+          ollamaBaseUrl: env.OLLAMA_BASE_URL,
+        });
 
   // Repositories
   const chatRepository = new ChatRepository(prisma);

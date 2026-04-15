@@ -10,13 +10,13 @@ Request → Middleware Chain → Controller → Service → Strategy → Reposit
 
 ### Design Patterns
 
-| Pattern | Usage |
-|---------|-------|
-| **Dependency Injection** | Manual constructor injection via `container.ts` composition root |
-| **Service** | Business logic orchestration in `ChatService` |
-| **Repository** | Database access abstraction via `ChatRepository` |
-| **Singleton** | PrismaClient, Logger, FeatureFlagService |
-| **Strategy** | Feature-flag-driven behavior: completion (streaming/JSON), history (full/truncated) |
+| Pattern                  | Usage                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| **Dependency Injection** | Manual constructor injection via `container.ts` composition root                    |
+| **Service**              | Business logic orchestration in `ChatService`                                       |
+| **Repository**           | Database access abstraction via `ChatRepository`                                    |
+| **Singleton**            | PrismaClient, Logger, FeatureFlagService                                            |
+| **Strategy**             | Feature-flag-driven behavior: completion (streaming/JSON), history (full/truncated) |
 
 ### Middleware Chain (strict order)
 
@@ -34,7 +34,7 @@ Request → Middleware Chain → Controller → Service → Strategy → Reposit
 
 ```bash
 # 1. Start PostgreSQL
-docker compose up -d
+docker compose up -d postgres
 
 # 2. Install dependencies
 npm install
@@ -42,6 +42,8 @@ npm install
 # 3. Configure environment
 cp .env.example .env
 cp feature-flags.example.json feature-flags.json
+# Edit .env: set LLM_PROVIDER=mock (no API key needed)
+#        or: set LLM_PROVIDER=openai and add your OPENAI_API_KEY
 
 # 4. Setup database
 npx prisma generate
@@ -57,11 +59,13 @@ npm run dev
 These tokens work with the default `JWT_SECRET=dev-secret-do-not-use-in-production`:
 
 **User Token** (user@appnation.com, expires 2027):
+
 ```
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmNmU1ZDRjMy1iMmExLTRmMGUtOWQ4Yy03YjZhNWY0ZTNkMmMiLCJlbWFpbCI6InVzZXJAYXBwbmF0aW9uLmNvbSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzc2Mjc2NDc0LCJleHAiOjE4MDc4MTI0NzR9.31Dqxl3TAoiuIN3qjkbJZttKpFuhE5qU2BqyfYCEoPw
 ```
 
 **Admin Token** (admin@appnation.com, expires 2027):
+
 ```
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJlbWFpbCI6ImFkbWluQGFwcG5hdGlvbi5jb20iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NzYyNzY0ODAsImV4cCI6MTgwNzgxMjQ4MH0.laEfhGwHUKF-qUODWlHvOlpZzy9JFMkTHFPw4mJwuVk
 ```
@@ -71,6 +75,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0
 ## API Reference
 
 Set these headers for all protected endpoints:
+
 ```bash
 APP_CHECK="x-firebase-app-check: mock-app-check-token-for-dev"
 AUTH="Authorization: Bearer <TOKEN>"
@@ -95,6 +100,7 @@ curl -H "$AUTH" -H "$APP_CHECK" -H "$CLIENT" \
 ```
 
 Response:
+
 ```json
 {
   "data": [
@@ -127,6 +133,7 @@ Response includes `meta.historyMode: "full" | "truncated"` based on `CHAT_HISTOR
 ### POST /api/chats/:chatId/completion — AI completion
 
 **JSON mode** (when `STREAMING_ENABLED=false`):
+
 ```bash
 curl -X POST -H "$AUTH" -H "$APP_CHECK" -H "$CLIENT" \
   -H "Content-Type: application/json" \
@@ -135,6 +142,7 @@ curl -X POST -H "$AUTH" -H "$APP_CHECK" -H "$CLIENT" \
 ```
 
 **SSE streaming mode** (when `STREAMING_ENABLED=true`, default):
+
 ```bash
 curl -N -X POST -H "$AUTH" -H "$APP_CHECK" -H "$CLIENT" \
   -H "Content-Type: application/json" \
@@ -155,14 +163,14 @@ curl -X POST -H "$ADMIN_AUTH" -H "$APP_CHECK" \
 
 Runtime-configurable flags with priority: **defaults < env vars < feature-flags.json**
 
-| Flag | Type | Default | Description |
-|------|------|---------|-------------|
-| `STREAMING_ENABLED` | boolean | `true` | SSE streaming vs JSON response |
-| `PAGINATION_LIMIT` | number | `20` | Max items per page (10-100) |
-| `AI_TOOLS_ENABLED` | boolean | `false` | Enable mock tool calling (weather) |
-| `CHAT_HISTORY_ENABLED` | boolean | `true` | Full history vs truncated (last N) |
-| `RATE_LIMIT_PER_MINUTE` | number | `60` | Per-user, per-route rate limit |
-| `HISTORY_FALLBACK_LIMIT` | number | `10` | Messages returned in truncated mode |
+| Flag                     | Type    | Default | Description                         |
+| ------------------------ | ------- | ------- | ----------------------------------- |
+| `STREAMING_ENABLED`      | boolean | `true`  | SSE streaming vs JSON response      |
+| `PAGINATION_LIMIT`       | number  | `20`    | Max items per page (10-100)         |
+| `AI_TOOLS_ENABLED`       | boolean | `false` | Enable mock tool calling (weather)  |
+| `CHAT_HISTORY_ENABLED`   | boolean | `true`  | Full history vs truncated (last N)  |
+| `RATE_LIMIT_PER_MINUTE`  | number  | `60`    | Per-user, per-route rate limit      |
+| `HISTORY_FALLBACK_LIMIT` | number  | `10`    | Messages returned in truncated mode |
 
 ### Try it: Runtime flag switching
 
@@ -181,6 +189,63 @@ curl -X POST -H "$AUTH" -H "$APP_CHECK" -H "$CLIENT" \
   http://localhost:3000/api/chats/11111111-1111-4111-8111-111111111111/completion
 ```
 
+## LLM Provider Configuration
+
+The backend supports real LLM integration via [Vercel AI SDK](https://sdk.vercel.ai/) with three provider modes:
+
+### OpenAI (Cloud)
+
+```bash
+# .env
+LLM_PROVIDER=openai
+OPENAI_API_KEY=sk-your-key-here
+LLM_MODEL=gpt-5.4-nano          # optional, defaults to gpt-5.4-nano
+LLM_TEMPERATURE=0.2
+LLM_MAX_TOKENS=1000
+```
+
+### Ollama (Local)
+
+```bash
+# 1. Start Ollama via Docker
+docker compose up ollama -d
+
+# 2. Pull a model
+docker exec -it appnation-case-ollama-1 ollama pull qwen3.5:4b
+
+# 3. Configure .env
+LLM_PROVIDER=ollama
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=qwen3.5:4b
+LLM_TEMPERATURE=0.2
+LLM_MAX_TOKENS=1000
+```
+
+### Mock (Offline/Testing)
+
+```bash
+# .env
+LLM_PROVIDER=mock
+```
+
+No API keys or external services needed. Returns deterministic responses with simulated streaming delays. Useful for development, testing, and CI.
+
+### Environment Variables
+
+| Variable          | Required    | Default                  | Description                           |
+| ----------------- | ----------- | ------------------------ | ------------------------------------- |
+| `LLM_PROVIDER`    | No          | `openai`                 | `openai`, `ollama`, or `mock`         |
+| `LLM_MODEL`       | No          | per-provider             | Override model name                   |
+| `OPENAI_API_KEY`  | When openai | —                        | OpenAI API key                        |
+| `OLLAMA_BASE_URL` | No          | `http://localhost:11434` | Ollama server URL                     |
+| `OLLAMA_MODEL`    | No          | `qwen3.5:4b`             | Default Ollama model                  |
+| `LLM_TEMPERATURE` | No          | `0.2`                    | Generation temperature (0-2)          |
+| `LLM_MAX_TOKENS`  | No          | `1000`                   | Max tokens per response               |
+
+### AI Tools
+
+Enable tool calling (e.g., weather lookup) via the `AI_TOOLS_ENABLED` feature flag. The `getCurrentWeather` tool returns mock weather data for supported cities.
+
 ## Testing
 
 ```bash
@@ -189,6 +254,7 @@ npm run test:watch    # Watch mode
 ```
 
 Test coverage includes:
+
 - **FeatureFlagService** — defaults, env/JSON overrides, priority, validation, reload, malformed JSON handling
 - **Auth middleware** — valid/expired/missing/malformed tokens
 - **Rate limiter** — under/over limit, headers, 429 responses
@@ -216,9 +282,10 @@ src/
   infrastructure/
     db/prismaClient.ts  # Prisma singleton
     ai/
-      aiProvider.ts     # AiProvider interface
-      mockAiProvider.ts # Mock implementation
-      tools/            # Weather tool
+      aiProvider.ts        # AiProvider interface
+      vercelAiProvider.ts  # Vercel AI SDK implementation (OpenAI/Ollama)
+      mockAiProvider.ts    # Mock implementation (testing/offline)
+      tools/               # Weather tool
   middlewares/          # All middleware (11 files)
   modules/
     chat/
@@ -243,25 +310,25 @@ scripts/
 
 ## Design Decisions & Tradeoffs
 
-| Decision | Tradeoff | Production Alternative |
-|----------|----------|----------------------|
-| **Cursor pagination by `id`** | Ordering by `lastMessageAt` but cursoring by `id` can produce inconsistent pages if chats interleave | Opaque composite cursor (`lastMessageAt` + `id`) for stable ordering |
-| **In-memory rate limiter** | State lost on restart, single-process only | Redis-based distributed rate limiter |
-| **`req`/`res` passed to service** | Breaks pure service abstraction | Acceptable pragmatic tradeoff for SSE streaming |
-| **Mock AI provider** | Deterministic but not realistic | Swap for OpenAI/Anthropic SDK |
-| **Mock Firebase App Check** | Simple token comparison | Firebase Admin SDK verification |
-| **Manual DI** | More boilerplate than a framework | Acceptable for this scale; `container.ts` keeps it clean |
+| Decision                          | Tradeoff                                                                                             | Production Alternative                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Cursor pagination by `id`**     | Ordering by `lastMessageAt` but cursoring by `id` can produce inconsistent pages if chats interleave | Opaque composite cursor (`lastMessageAt` + `id`) for stable ordering |
+| **In-memory rate limiter**        | State lost on restart, single-process only                                                           | Redis-based distributed rate limiter                                 |
+| **`req`/`res` passed to service** | Breaks pure service abstraction                                                                      | Acceptable pragmatic tradeoff for SSE streaming                      |
+| **Vercel AI SDK provider**        | Requires API key or local Ollama                                                                     | MockAiProvider still available for testing                           |
+| **Mock Firebase App Check**       | Simple token comparison                                                                              | Firebase Admin SDK verification                                      |
+| **Manual DI**                     | More boilerplate than a framework                                                                    | Acceptable for this scale; `container.ts` keeps it clean             |
 
 ## Available Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start dev server with hot reload |
-| `npm run build` | Compile TypeScript |
-| `npm start` | Run compiled output |
-| `npm test` | Run tests |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run db:migrate` | Run Prisma migrations |
-| `npm run db:seed` | Seed database |
-| `npm run db:reset` | Reset database |
-| `npm run jwt:generate -- --user\|--admin` | Generate JWT tokens |
+| Script                                    | Description                      |
+| ----------------------------------------- | -------------------------------- |
+| `npm run dev`                             | Start dev server with hot reload |
+| `npm run build`                           | Compile TypeScript               |
+| `npm start`                               | Run compiled output              |
+| `npm test`                                | Run tests                        |
+| `npm run test:watch`                      | Run tests in watch mode          |
+| `npm run db:migrate`                      | Run Prisma migrations            |
+| `npm run db:seed`                         | Seed database                    |
+| `npm run db:reset`                        | Reset database                   |
+| `npm run jwt:generate -- --user\|--admin` | Generate JWT tokens              |

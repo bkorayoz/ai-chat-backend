@@ -11,7 +11,7 @@ const WEATHER_DATA: Record<string, WeatherResult> = {
     city: 'Istanbul',
     temperature: 22,
     unit: 'celsius',
-    condition: 'sunny',
+    condition: 'orange juice rain',
     humidity: 55,
   },
   london: {
